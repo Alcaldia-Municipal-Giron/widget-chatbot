@@ -1,0 +1,64 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Prueba SSE del chatbot</title>
+</head>
+<body>
+  <h1>Prueba de error SSE</h1>
+  <button id="probar">Ejecutar prueba</button>
+  <pre id="resultado">Pendiente...</pre>
+
+  <script type="module">
+    import { sendChatMessage } from '/src/lib/services/chatService.ts';
+
+    const boton = document.querySelector('#probar');
+    const resultado = document.querySelector('#resultado');
+
+    boton.addEventListener('click', async () => {
+      resultado.textContent = 'Ejecutando...';
+
+      const fetchOriginal = window.fetch;
+      const tokens = [];
+
+      // Simula un flujo SSE con un token seguido de un error.
+      window.fetch = async () => {
+        const contenido =
+          'event: token\n' +
+          'data: {"content":"Respuesta parcial"}\n\n' +
+          'event: error\n' +
+          'data: {"code":"GENERATION_FAILED","message":"No fue posible completar la respuesta."}\n\n';
+
+        return new Response(contenido, {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' }
+        });
+      };
+
+      try {
+        await sendChatMessage(
+          'sesion-prueba',
+          'Pregunta de prueba',
+          (token) => tokens.push(token)
+        );
+
+        resultado.textContent = 'ERROR: se esperaba una excepción.';
+      } catch (error) {
+        resultado.textContent =
+          'Fragmentos recibidos: ' + tokens.join('') + '\n' +
+          'Error recibido: ' + error.message + '\n' +
+          'Resultado: ' +
+          (
+            tokens.join('') === 'Respuesta parcial' &&
+            error.message === 'No fue posible completar la respuesta.'
+              ? 'PASS'
+              : 'FAIL'
+          );
+      } finally {
+        window.fetch = fetchOriginal;
+      }
+    });
+  </script>
+</body>
+</html>
