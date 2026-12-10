@@ -4,6 +4,7 @@ export type MessageRole = 'user' | 'assistant';
 
 // Representa un mensaje individual del chatbot.
 export interface ChatMessage {
+  sourceOptions?: { options: string[]; hasMore: boolean };
   // Identificador único del mensaje.
   id: string;
 

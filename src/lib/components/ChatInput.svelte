@@ -107,7 +107,8 @@
   }
 
   textarea:focus {
-    border-color: var(--chat-primary);
+    border-color: var(--chat-focus);
+    box-shadow: 0 0 0 2px var(--chat-focus);
   }
 
   textarea:disabled {

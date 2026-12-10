@@ -3,15 +3,24 @@
   import ChatHeader from './ChatHeader.svelte';
   import MessageList from './MessageList.svelte';
   import ChatInput from './ChatInput.svelte';
+  import { onMount } from 'svelte';
 
   // Importa el tipo que define la estructura de un mensaje.
   import type { ChatMessage as ChatMessageType } from '../types/chat';
 
   // Importa el servicio encargado de comunicarse con FastAPI.
   import { sendChatMessage } from '../services/chatService';
+  import { parseSourceOptions } from '../services/sourceOptions';
+  import { assistant } from '../config/assistant';
 
   // Controla si el panel de conversación está abierto.
   let isOpen = false;
+  let isDark = false;
+
+  onMount(() => {
+    const theme = document.documentElement.dataset.theme;
+    isDark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  });
 
   // Conserva los mensajes mientras el componente permanezca montado.
   let messages: ChatMessageType[] = [];
@@ -90,6 +99,13 @@
           }
         }
       );
+      const completedMessage = messages.find((message) => message.id === assistantMessage.id);
+      const sourceOptions = completedMessage && parseSourceOptions(completedMessage.content);
+      if (sourceOptions) {
+        messages = messages.map((message) => message.id === assistantMessage.id
+          ? { ...message, sourceOptions }
+          : message);
+      }
     } catch (error) {
       // Registra el error para facilitar el diagnóstico.
       console.error('Error al comunicarse con el chatbot:', error);
@@ -121,19 +137,19 @@
 </script>
 
 <!-- Contenedor principal del widget. -->
-<div class="chat-widget">
+<div class="chat-widget" data-theme={isDark ? 'dark' : 'light'}>
   <!-- El panel permanece montado para conservar el estado. -->
   <section
     class="chat-panel"
     class:closed={!isOpen}
-    aria-label="Ventana del asistente virtual"
+    aria-label={`Ventana de ${assistant.title}`}
     aria-hidden={!isOpen}
   >
     <!-- Cabecera del chat. -->
-    <ChatHeader on:minimize={minimizeChat} />
+    <ChatHeader title={assistant.title} imageUrl={assistant.imageUrl} {isDark} on:toggleTheme={() => isDark = !isDark} on:minimize={minimizeChat} />
 
     <!-- Historial de mensajes. -->
-    <MessageList {messages} />
+    <MessageList {messages} title={assistant.title} imageUrl={assistant.imageUrl} disabled={isLoading} on:select={(event) => handleSend(event.detail)} />
 
     <!-- Campo para escribir y enviar mensajes. -->
     <ChatInput
@@ -195,7 +211,7 @@
 
     overflow: hidden;
     border: 1px solid var(--chat-border);
-    border-radius: 16px;
+    border-radius: 18px;
     background-color: var(--chat-surface);
     box-shadow: var(--chat-shadow);
   }
@@ -223,7 +239,7 @@
 
     color: var(--chat-primary-text);
     background-color: var(--chat-primary);
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 93, 43, 0.3);
 
     cursor: pointer;
   }

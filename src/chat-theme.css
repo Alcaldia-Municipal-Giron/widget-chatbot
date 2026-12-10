@@ -1,0 +1,50 @@
+/* Paleta institucional compartida por la aplicación y el widget insertable. */
+.chat-widget {
+  color-scheme: light;
+  --chat-surface: #ffffff;
+  --chat-background: #f7f5f0;
+  --chat-border: #e6ded0;
+  --chat-text: #303233;
+  --chat-text-muted: #655e56;
+  --chat-placeholder: #756e65;
+  --chat-primary: #007c31;
+  --chat-primary-hover: #006229;
+  --chat-primary-text: #ffffff;
+  --chat-focus: #b48832;
+  --chat-link: #006b2f;
+  --chat-header: #006b2f;
+  --chat-gold: #b48832;
+  --chat-yellow: #fbbb05;
+  --chat-green: #00933a;
+  --chat-wine: #701413;
+  --chat-user-bubble: #007c31;
+  --chat-user-text: #ffffff;
+  --chat-assistant-bubble: #ffffff;
+  --chat-assistant-text: #303233;
+  --chat-avatar: rgba(255, 255, 255, 0.1);
+  --chat-header-hover: rgba(255, 255, 255, 0.16);
+  --chat-scrollbar: #c4b49b;
+  --chat-shadow: 0 18px 55px rgba(48, 36, 24, 0.22);
+}
+
+.chat-widget[data-theme='dark'] {
+  color-scheme: dark;
+  --chat-surface: #303233;
+  --chat-background: #232525;
+  --chat-border: #56534e;
+  --chat-text: #f6f3ec;
+  --chat-text-muted: #d5cfc5;
+  --chat-placeholder: #c2bbb0;
+  --chat-primary: #007c31;
+  --chat-primary-hover: #006229;
+  --chat-link: #a3dfb3;
+  --chat-header: #0c4d2b;
+  --chat-user-bubble: #007c31;
+  --chat-user-text: #ffffff;
+  --chat-assistant-bubble: #3b3d3c;
+  --chat-assistant-text: #f6f3ec;
+  --chat-avatar: rgba(255, 255, 255, 0.08);
+  --chat-header-hover: rgba(255, 255, 255, 0.13);
+  --chat-scrollbar: #857a68;
+  --chat-shadow: 0 18px 55px rgba(0, 0, 0, 0.46);
+}
